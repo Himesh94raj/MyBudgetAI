@@ -4,7 +4,7 @@ A personal budget planner for everyday rupee spending. Type “Spent ₹450 on S
 
 [Open MyBudgetAI](https://himesh94raj.github.io/MyBudgetAI/)
 
-The entry parser uses local keyword and amount rules. Suggestions are editable. All records are stored in the current browser. Clearing browser data deletes them. There is no account, cloud sync or external AI service.
+The entry parser uses local keyword and amount rules. Suggestions are editable. All records are stored in the current browser. Clearing browser data deletes them. Category limits also produce a daily spending allowance for the remaining days of the month. On browsers with the built-in LanguageModel API, an optional on-device AI can explain the monthly totals. The first use may download a model. The calculated briefing works in other browsers. There is no account or cloud sync.
 
 ## Run locally
 
