@@ -4,6 +4,7 @@ import {createRoot} from 'react-dom/client';
 import {backup,categories,csvPreview,day,empty,example,money,paise,quickAdd,restore,summary,uid,validate} from './domain.mjs';
 import './style.css';
 
+const PAGES=import.meta.env.MODE==='pages';
 const LOCAL='mybudgetai-v2';
 const TODAY=day(new Date());
 const MONTH=TODAY.slice(0,7);
@@ -30,14 +31,14 @@ function Panel({title,sub,children,extra}){return <section className="panel"><di
 
 function App(){
  const [data,setData]=useState(initial),[account,setAccount]=useState(null),[revision,setRevision]=useState(0),[tab,setTab]=useState('Overview'),[month,setMonth]=useState(MONTH);
- const [msg,setMsg]=useState(''),[err,setErr]=useState(''),[busy,setBusy]=useState(true),[demo,setDemo]=useState(false);
+ const [msg,setMsg]=useState(''),[err,setErr]=useState(''),[busy,setBusy]=useState(!PAGES),[demo,setDemo]=useState(false);
  const [entry,setEntry]=useState(draft),[phrase,setPhrase]=useState(''),[query,setQuery]=useState(''),[filter,setFilter]=useState('All categories');
  const [csv,setCsv]=useState(null),[included,setIncluded]=useState({}),[imported,setImported]=useState(null),[authMode,setAuthMode]=useState('login'),[ai,setAi]=useState(''),[aiBusy,setAiBusy]=useState(false),[scenario,setScenario]=useState('');
- const lock=useRef(true), version=useRef(0);
+ const lock=useRef(!PAGES), version=useRef(0);
  const info=summary(data,month,TODAY), last=info.rows.toSorted((a,b)=>b.date.localeCompare(a.date));
  const visible=last.filter(e=>(filter==='All categories'||e.cat===filter)&&[e.memo,e.cat,e.kind,e.date].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
  const shortSummary=info.total?('You spent '+money(info.spent)+' in '+monthTitle(month)+'. '+(info.room<0?money(-info.room)+' over budget after reserving bills.':money(info.room)+' remains after reserving '+money(info.reserve)+' for unpaid bills.')):('You spent '+money(info.spent)+' in '+monthTitle(month)+'. Set a category limit to see how much you can spend per day.');
- useEffect(()=>{let active=true;(async()=>{try{const v=await api('state');if(active)updateAccount(v);}
+ useEffect(()=>{if(PAGES)return;let active=true;(async()=>{try{const v=await api('state');if(active)updateAccount(v);}
  catch(e){if(active&&e.status!==401)setMsg('Guest mode is available. Account server did not respond.');}
  finally{if(active){lock.current=false;setBusy(false);}}})();return()=>{active=false;};},[]);
  function updateAccount(v){version.current++;setDemo(false);setAccount(v.email);setData(validate(v.data));setRevision(v.rev);setEntry(draft());setCsv(null);setIncluded({});setImported(null);setAi('');}
@@ -104,7 +105,7 @@ function App(){
   <aside className="sidebar">
    <div className="brand"><span>₹</span><div><b>MyBudgetAI</b><small>MONTHLY MONEY PLANNER</small></div></div>
    <nav aria-label="Main navigation">{TABS.map(([name,icon])=><button key={name} aria-current={name===tab?'page':undefined} onClick={()=>switchTab(name)}><span aria-hidden>{icon}</span>{name}</button>)}</nav>
-   <div className="privacy"><b>{demo?'Sample data':account?'Signed in':'Guest mode'}</b><span>{demo?'No real records are shown.':account?'Saved to your account.':'Saved in this browser.'}</span>{!account&&<button disabled={busy} onClick={sample}>{demo?'Exit sample':'Try sample data'}</button>}</div>
+   <div className="privacy"><b>{demo?'Sample data':account?'Signed in':PAGES?'Live guest demo':'Guest mode'}</b><span>{demo?'No real records are shown.':account?'Saved to your account.':'Saved in this browser.'}</span>{!account&&<button disabled={busy} onClick={sample}>{demo?'Exit sample':'Try sample data'}</button>}</div>
   </aside>
   <main>
    <header className="page-head"><div><div className="eyebrow">YOUR MONEY, IN RUPEES</div><h1>{tab}</h1><p>{tab==='Overview'?'Know what’s left after the bills.':tab==='Transactions'?'Record, review and find your spending.':tab==='Plan'?'Give bills and savings a place in your month.':'Manage your account and move your records.'}</p></div><label className="month-label">Budget month<input type="month" min="1900-01" max="9999-12" value={month} onChange={e=>{if(e.target.value){version.current++;setMonth(e.target.value);setAi('');}}}/></label></header>
@@ -164,9 +165,9 @@ function App(){
     </Panel>
    </div>}
    {tab==='Settings'&&<div className="grid">
-    <Panel title="Account" sub="Guest records and account records are kept separate.">
+    {PAGES?<Panel title="Guest demo" sub="This hosted version runs entirely in your browser."><p>Sign-in and cross-device sync require the MyBudgetAI server. You can use sample data or save guest records on this browser, then export a private backup.</p><a href="https://github.com/Himesh94raj/MyBudgetAI/tree/main/v2">Run the full app</a></Panel>:<Panel title="Account" sub="Guest records and account records are kept separate.">
      {account?<><p>Signed in as <b>{account}</b>.</p><div className="actions"><button disabled={busy} onClick={logOut}>Sign out</button><button disabled={busy} onClick={guestCopy}>Review guest records</button><button disabled={busy} onClick={()=>guard(async()=>{updateAccount(await api('state'));notify('Reloaded account records.');})}>Reload account</button></div></>:<form className="form-grid" onSubmit={authenticate}>{field('Email',<input name="email" type="email" maxLength="254" required autoComplete="email"/>)}{field('Password',<input name="password" type="password" minLength="12" maxLength="128" required autoComplete={authMode==='login'?'current-password':'new-password'}/>)}<small className="muted">Use at least 12 characters.</small><div className="actions"><button className="primary" disabled={busy||demo}>{authMode==='login'?'Sign in':'Create account'}</button><button type="button" disabled={busy||demo} onClick={()=>setAuthMode(authMode==='login'?'register':'login')}>{authMode==='login'?'Create an account':'Use existing account'}</button></div></form>}
-    </Panel>
+    </Panel>}
     <Panel title="Backup and restore" sub="Download a private copy or review a backup before replacing anything.">
      <div className="actions"><button disabled={busy||demo} onClick={()=>download('mybudgetai-'+TODAY+'.json',backup(data))}>Export current records</button><button disabled={busy||demo} onClick={legacy}>Find original app records</button></div>
      {field('Choose JSON backup',<input type="file" accept=".json,application/json" disabled={busy||demo} onChange={e=>{const f=e.target.files[0];e.target.value='';readBackup(f);}}/>)}

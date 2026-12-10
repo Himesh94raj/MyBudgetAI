@@ -7,6 +7,10 @@ A personal budget planner for rupee spending. It answers a simple question: **Ho
 - **Plan:** set category limits, reserve unpaid bills and track savings goals. Marking a bill paid logs a Bills expense dated today. If you already imported the payment, remove the unpaid reminder instead of logging it twice.
 - **Settings:** try guest mode or create an account, download a versioned JSON backup, and review a restore before replacing existing records.
 
+## Try it online
+
+[Open the MyBudgetAI 2.0 demo](https://himesh94raj.github.io/MyBudgetAI/preview/). It runs in guest mode and does not send financial records to a server. To use accounts and cross-device sync, run or host the full app below.
+
 ## Run it
 
 **Requirements:** Node 22.12+ or 24, and Python 3.11+. Run these from the repository's `v2` directory:
@@ -41,6 +45,10 @@ The allowance is `(total category limits − all recorded expenses − unpaid bi
 - Import format: `date,description,amount,type,category`. Use `YYYY-MM-DD`, positive amounts, `Income` or `Expense`, and an optional category. Map bank exports into the template first. There is no live bank or UPI connection.
 - The original app and this app use different browser storage keys. **Find original app records** works on the same origin. To move records across domains, import a v1 JSON export from the original app’s browser. This branch adds an export button to the original page, but it won’t appear on the existing live demo until that page is updated. Backups contain private financial records; keep them off public repositories.
 - The Dockerfile builds the UI and serves the app on port 8000. Mount persistent storage at `/data`. On a public host, put it behind HTTPS and set `BUDGET_HTTPS=1` and `BUDGET_ORIGIN` to the exact public origin, without a trailing slash. This branch does not deploy the API on GitHub Pages. Before using it for real public accounts, add email verification, password recovery and a privacy policy.
+
+## Rebuild the GitHub Pages demo
+
+From `v2`, run `npm ci` and `npm run build:pages`. This replaces the generated `preview/` directory in the repository root. The original demo stays in the root; no changes to the Pages publishing settings are required.
 
 ## Tests
 
