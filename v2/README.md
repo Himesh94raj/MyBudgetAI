@@ -9,7 +9,7 @@ A personal budget planner for rupee spending. It answers a simple question: **Ho
 
 ## Try it online
 
-[Open the MyBudgetAI 2.0 demo](https://himesh94raj.github.io/MyBudgetAI/preview/). It runs in guest mode and does not send financial records to a server. To use accounts and cross-device sync, run or host the full app below.
+[Open the full app](https://mybudgetai-5lbn.onrender.com/) for accounts and cross-device sync, or [try the GitHub Pages guest demo](https://himesh94raj.github.io/MyBudgetAI/preview/). The guest demo does not send financial records to the server. The free app server may take a moment to wake after inactivity.
 
 ## Run it
 
@@ -43,8 +43,8 @@ The allowance is `(total category limits − all recorded expenses − unpaid bi
 - Passwords are salted and hashed with scrypt. Sessions use expiring, HttpOnly cookies. Account reads and writes are scoped to the signed-in user. The API rejects conflicting saves from two tabs rather than silently overwriting the newer state.
 - Plain-English entry uses local rules. The optional **Explain with on-device AI** button passes calculated totals to the browser model on supported browsers. A computed summary works without that model or an API key.
 - Import format: `date,description,amount,type,category`. Use `YYYY-MM-DD`, positive amounts, `Income` or `Expense`, and an optional category. Map bank exports into the template first. There is no live bank or UPI connection.
-- The original app and this app use different browser storage keys. **Find original app records** works on the same origin. To move records across domains, import a v1 JSON export from the original app’s browser. This branch adds an export button to the original page, but it won’t appear on the existing live demo until that page is updated. Backups contain private financial records; keep them off public repositories.
-- The Dockerfile builds the UI and serves the app on port 8000. Mount persistent storage at `/data`. On a public host, put it behind HTTPS and set `BUDGET_HTTPS=1` and `BUDGET_ORIGIN` to the exact public origin, without a trailing slash. This branch does not deploy the API on GitHub Pages. Before using it for real public accounts, add email verification, password recovery and a privacy policy.
+- The original app and this app use different browser storage keys. **Find original app records** works on the same origin. To move records across domains, import a v1 JSON export from the original app’s browser. Use **Download records (JSON)** on the original page, then **Settings → Choose JSON backup** in v2. Backups contain private financial records; keep them off public repositories.
+- The Dockerfile builds the UI and serves the app on port 8000. Mount persistent storage at `/data`. On a public host, put it behind HTTPS and set `BUDGET_HTTPS=1` and `BUDGET_ORIGIN` to the exact public origin, without a trailing slash. GitHub Pages serves only the guest demo; the API runs on Render. Before using it for real public accounts, add email verification, password recovery and a privacy policy.
 
 ## Host accounts on free plans
 
