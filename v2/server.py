@@ -82,7 +82,8 @@ def db():
         import psycopg
         options = {"connect_timeout": 10}
         if os.getenv("BUDGET_REQUIRE_POSTGRES") == "1":
-            options.update(sslmode="verify-full", sslrootcert="system")
+            import certifi
+            options.update(sslmode="verify-full", sslrootcert=certifi.where())
         with psycopg.connect(url, **options) as conn:
             ensure_schema(conn, ("postgres", url), True)
             yield Database(conn, postgres=True)
