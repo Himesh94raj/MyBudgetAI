@@ -39,12 +39,22 @@ The allowance is `(total category limits − all recorded expenses − unpaid bi
 
 ## Data, AI, and deployment
 
-- The React frontend and FastAPI API are served from one origin. Account records are stored in SQLite; guest records stay in this browser and are **not** sent to the server. Sign in to the same hosted instance from another device to see account records. Back up the database and keep it on a persistent disk. This setup is for one API instance, not a multi-replica deployment.
+- The React frontend and FastAPI API are served from one origin. Account records are stored in SQLite locally, or in Postgres when `DATABASE_URL` is set; guest records stay in this browser and are **not** sent to the server. Sign in to the same hosted instance from another device to see account records. When deploying with SQLite, back up the database and keep it on a persistent disk. Run SQLite on one API instance only.
 - Passwords are salted and hashed with scrypt. Sessions use expiring, HttpOnly cookies. Account reads and writes are scoped to the signed-in user. The API rejects conflicting saves from two tabs rather than silently overwriting the newer state.
 - Plain-English entry uses local rules. The optional **Explain with on-device AI** button passes calculated totals to the browser model on supported browsers. A computed summary works without that model or an API key.
 - Import format: `date,description,amount,type,category`. Use `YYYY-MM-DD`, positive amounts, `Income` or `Expense`, and an optional category. Map bank exports into the template first. There is no live bank or UPI connection.
 - The original app and this app use different browser storage keys. **Find original app records** works on the same origin. To move records across domains, import a v1 JSON export from the original app’s browser. This branch adds an export button to the original page, but it won’t appear on the existing live demo until that page is updated. Backups contain private financial records; keep them off public repositories.
 - The Dockerfile builds the UI and serves the app on port 8000. Mount persistent storage at `/data`. On a public host, put it behind HTTPS and set `BUDGET_HTTPS=1` and `BUDGET_ORIGIN` to the exact public origin, without a trailing slash. This branch does not deploy the API on GitHub Pages. Before using it for real public accounts, add email verification, password recovery and a privacy policy.
+
+## Host accounts on free plans
+
+Use a free Render Docker web service and a separate free Neon Postgres database. Render's free web service does not persist SQLite files and can go to sleep between visits. Neon stores account records independently.
+
+1. Create a Neon Free database for MyBudgetAI. Use a pooled connection URL and keep it private.
+2. Deploy this repository as a Render Blueprint using the root `render.yaml`. Confirm the web service is **Free**. Set `DATABASE_URL` in the host's secret environment settings, not in GitHub.
+3. When the deploy is healthy, open the HTTPS service URL and test with synthetic account data. The database tables initialize the first time the server needs them.
+
+The app keeps SQLite for local use and refuses to start in the Render configuration if the Postgres URL is missing. To carry existing budget records across installations, export a JSON backup and restore it into a new account. No account passwords or session tokens are included.
 
 ## Rebuild the GitHub Pages demo
 
@@ -59,3 +69,5 @@ python -m unittest test_server
 ```
 
 For the optional browser smoke test, start the built server on port 8123 with a disposable SQLite database, install Playwright and Chromium (`python -m pip install playwright`, then `python -m playwright install chromium`), and run `python smoke_browser.py`. It writes only synthetic records.
+
+To run the optional PostgreSQL integration test, set `DATABASE_URL` to a disposable test database and run `python -m unittest -v test_postgres`. The test writes only synthetic accounts and records. Unset `DATABASE_URL` for the SQLite test suite.

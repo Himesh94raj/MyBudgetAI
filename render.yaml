@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: mybudgetai
+    runtime: docker
+    plan: free
+    rootDir: v2
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: BUDGET_REQUIRE_POSTGRES
+        value: "1"
+      - key: BUDGET_HTTPS
+        value: "1"
+      - key: PORT
+        value: "8000"
